@@ -3,8 +3,8 @@ import html
 from datetime import datetime
 from git import Repo, GitCommandError
 
-def generate_xml_changelog(commits):
-    num_commits = len(commits)
+def generate_xml_changelog(commits, start_commit_num):
+    num_commits = len(commits) + start_commit_num
 
     text = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
     text += "<log>\n"
@@ -19,8 +19,8 @@ def generate_xml_changelog(commits):
     text += "</log>\n"
     return text
 
-def generate_text_changelog(commits):
-    num_commits = len(commits)
+def generate_text_changelog(commits, start_commit_num):
+    num_commits = len(commits) + start_commit_num
 
     text = ""
     for index, commit in enumerate(commits):
@@ -54,14 +54,15 @@ if __name__ == "__main__":
             commits = list(repo.iter_commits(f'{args.from_commit}..{args.branch}'))
         else:
             # This date was used in the old build script. This is when the GZDB branch was originally created
+            start_commit_num = len(list(repo.iter_commits(args.branch, before='2012-04-17')))
             commits = list(repo.iter_commits(args.branch, since='2012-04-17'))
     except GitCommandError as e:
         print(f"Error: {e}")
         exit(1)
 
     if args.format == 'xml':
-        print(generate_xml_changelog(commits))
+        print(generate_xml_changelog(commits, start_commit_num))
     elif args.format == 'text':
-        print(generate_text_changelog(commits))
+        print(generate_text_changelog(commits, start_commit_num))
     elif args.format == 'release':
         print(generate_release_changelog(commits))
