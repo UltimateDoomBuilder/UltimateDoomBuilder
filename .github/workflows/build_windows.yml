@@ -64,8 +64,9 @@ jobs:
         run: choco install 7zip -y
 
       - name: Create 7-Zip Archive
+        # Archives use a lower-case R for the revision number
         run: |
-          $outputFileName = "UltimateDoomBuilder-R${{ inputs.revision }}-${{ matrix.platform }}.7z"
+          $outputFileName = "UltimateDoomBuilder-r${{ inputs.revision }}-${{ matrix.platform }}.7z"
           & 7z a Release\$outputFileName .\Build\* "-xr!*.xml" "-x!.gitignore"
           if (-not $?) { throw "Zipping files failed" }
 
