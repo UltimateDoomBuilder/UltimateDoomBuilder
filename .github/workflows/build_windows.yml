@@ -81,7 +81,7 @@ jobs:
       - name: Upload 7-Zip Archive Artifact
         uses: actions/upload-artifact@v7
         with:
-          path: Release/UltimateDoomBuilder-R${{ inputs.revision }}-${{ matrix.platform }}.7z
+          path: Release/UltimateDoomBuilder-r${{ inputs.revision }}-${{ matrix.platform }}.7z
           archive: false
           if-no-files-found: error
           retention-days: 1
