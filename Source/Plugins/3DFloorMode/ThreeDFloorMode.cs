@@ -601,11 +601,12 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 
 					// Update all other labels
 					UpdateLabels();
-					UpdateSelectionAssociations();
+					
 				}
 
 				if(update)
 				{
+					UpdateSelectionAssociations();
 					UpdateOverlay();
 					renderer.Present();
 				}
@@ -623,11 +624,22 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 		//Event Lines Selection helper
 		private void UpdateSelectionAssociations()
 		{
-			ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
-			if (selected.Count > 0)
-				selectionasso.Set(selected);
+			if (General.Settings.GZShowEventLines == EventLinesRenderMode.SELECTION)
+			{
+				ICollection<Sector> selected = General.Map.Map.GetSelectedSectors(true);
+				if (selected.Count > 0)
+					selectionasso.Set(selected);
+				else
+					selectionasso.Clear();
+			}
 			else
 				selectionasso.Clear();
+		}
+
+		public override void UpdateSelectionInfo()
+		{
+			base.UpdateSelectionInfo();
+			UpdateSelectionAssociations();
 		}
 
 		// This updates labels from the selected sectors
@@ -1097,6 +1109,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 							// Update entire display
 							updateOverlaySurfaces();
 							UpdateOverlay();
+							base.UpdateSelectionInfo(); //mxd
 							General.Interface.RedrawDisplay();
 						}
 					}
@@ -1110,7 +1123,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						General.Interface.RedrawDisplay();
 					}
 
-					UpdateSelectionInfo(); //mxd
+					
 				}
 			}
 			else if (e.Button == MouseButtons.None)
@@ -1290,6 +1303,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 						sd.Line.Selected = false;
 
 				updateOverlaySurfaces();
+				UpdateSelectionAssociations();
 			}
 			
 			base.OnEndMultiSelection();
@@ -1416,6 +1430,7 @@ namespace CodeImp.DoomBuilder.ThreeDFloorMode
 				// Update entire display
 				updateOverlaySurfaces();
 				UpdateOverlay();
+				base.UpdateSelectionInfo(); //mxd
 				General.Interface.RedrawDisplay();
 			}
 

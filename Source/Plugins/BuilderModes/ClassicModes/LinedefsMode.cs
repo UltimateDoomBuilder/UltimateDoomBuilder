@@ -455,13 +455,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			labels = new Dictionary<Linedef, SelectionLabel>(orderedselection.Count);
 
 			// Update Event Lines selection associations
-			if (orderedselection.Count > 0)
-				selectionasso.Set(orderedselection);
+			if (General.Settings.GZShowEventLines == EventLinesRenderMode.SELECTION)
+			{
+				if (orderedselection.Count > 0)
+					selectionasso.Set(orderedselection);
+				else
+					selectionasso.Clear();
+			}
 			else
 				selectionasso.Clear();
 			// Otherwise significant delays will occure.
 			// Also we probably won't care about selection ordering when selecting this many anyway
-			if(orderedselection.Count > MAX_LINEDEF_LABELS) return; 
+			if (orderedselection.Count > MAX_LINEDEF_LABELS) return; 
 
 			int index = 0;
 			foreach(Linedef linedef in orderedselection)
