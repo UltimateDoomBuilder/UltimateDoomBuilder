@@ -104,7 +104,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(!sd.Updated) sd.Update();
 			sd.AddUpdateSector(data.Sector, true);
 
-			if(floor == null)
+			// Make sure the visual sector for the control sector exists
+			if (!data.Mode.VisualSectorExists(linedef.Front.Sector))
+			{
+				BaseVisualSector cvs = (BaseVisualSector)data.Mode.GetVisualSector(linedef.Front.Sector);
+				cvs.UpdateSectorGeometry(true);
+			}
+
+			if (floor == null)
 			{
 				floor = new SectorLevel(sd.Floor);
 				data.AddSectorLevel(floor);
