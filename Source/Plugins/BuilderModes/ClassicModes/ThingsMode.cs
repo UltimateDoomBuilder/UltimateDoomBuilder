@@ -1120,14 +1120,18 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			// Make text labels for selected linedefs
 			ICollection<Thing> orderedselection = General.Map.Map.GetSelectedThings(true);
 			labels = new Dictionary<Thing, TextLabel>(orderedselection.Count);
-			if (orderedselection.Count > 0)
-				selectionasso.Set(orderedselection);
+			if (General.Settings.GZShowEventLines == EventLinesRenderMode.SELECTION)
+			{
+				if (orderedselection.Count > 0)
+					selectionasso.Set(orderedselection);
+				else
+					selectionasso.Clear();
+			}
 			else
 				selectionasso.Clear();
-
 			// Otherwise significant delays will occure.
 			// Also we probably won't care about selection ordering when selecting this many anyway
-			if(orderedselection.Count > MAX_THING_LABELS) return;
+			if (orderedselection.Count > MAX_THING_LABELS) return;
 
 			int index = 0;
 			foreach(Thing thing in orderedselection)
