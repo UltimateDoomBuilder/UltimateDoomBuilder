@@ -16,20 +16,6 @@ build-options:
   append-path: /usr/lib/sdk/mono6/bin
 
 modules:
-  - name: elfbsp
-    buildsystem: cmake-ninja
-    builddir: true
-    config-opts:
-      - -DENABLE_STATIC=OFF
-      - -DENABLE_HARDENING=ON
-      - -DENABLE_LTO=ON
-      - -DCMAKE_BUILD_TYPE=Release
-    sources:
-      - type: git
-        url: https://github.com/elf-alchemist/elfbsp
-        tag: elfbsp_v1.3.1
-        commit: e5c91ff496f6c1c89da11e1c817ddb35215aa9b5
-
   - name: libgdiplus
     buildsystem: autotools
     sources:
@@ -77,6 +63,26 @@ modules:
     sources:
       - type: dir
         path: ..
+
+  - name: elfbsp
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DENABLE_STATIC=OFF
+      - -DENABLE_HARDENING=ON
+      - -DENABLE_LTO=ON
+      - -DCMAKE_BUILD_TYPE=Release
+    post-install:
+      # symlink elfbsp executable to UDB's expected location
+      - ln -s /app/bin/elfbsp /app/lib/ultimatedoombuilder/Compilers/Nodebuilders/elfbsp
+      # TODO: do the same for elfbsp.cfg
+      # currently it hardcodes a windows executable name so wait until that is fixed upstream
+      # - ln -s /app/share/doc/elfbsp/elfbsp.cfg /app/lib/ultimatedoombuilder/Compilers/Nodebuilders/elfbsp.cfg
+    sources:
+      - type: git
+        url: https://github.com/elf-alchemist/elfbsp
+        tag: elfbsp_v1.3.1
+        commit: e5c91ff496f6c1c89da11e1c817ddb35215aa9b5
 
   - name: bundle-mono
     buildsystem: simple
