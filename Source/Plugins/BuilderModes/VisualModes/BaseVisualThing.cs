@@ -141,7 +141,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						stencilColor = PixelColor.FromInt(PixelColor.INT_BLACK);
 					}
 
-					if (renderstyle.EndsWith("stencil"))
+					if (renderstyle.EndsWith("stencil") || renderstyle == "addshaded" || renderstyle == "shaded")
                     {
                         stencilColor = PixelColor.FromInt(UniFields.GetInteger(Thing.Fields, "fillcolor", 0));
                         stencilColor.a = 255; // 0xFF alpha means nothing was read. 0x00 alpha means there was a valid fillcolor.
