@@ -1507,14 +1507,10 @@ namespace CodeImp.DoomBuilder.Rendering
                         if (t.RenderStyle == ThingRenderStyle.SUBTRACTIVE)
                         {
 	                        graphics.SetBlendOperation(BlendOperation.ReverseSubtract);
-	                        graphics.SetSourceBlend(Blend.SourceAlpha);
-	                        graphics.SetDestinationBlend(Blend.One);
                         }
                         else
                         {
 	                        graphics.SetBlendOperation(BlendOperation.Add);
-	                        graphics.SetSourceBlend(Blend.SourceAlpha);
-	                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
                         }
 
                         //
@@ -1535,8 +1531,6 @@ namespace CodeImp.DoomBuilder.Rendering
                 graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
                 graphics.SetUniform(UniformName.renderStyle, (int)ThingRenderStyle.DEFAULT);
                 graphics.SetBlendOperation(BlendOperation.Add);
-                graphics.SetSourceBlend(Blend.SourceAlpha);
-                graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
 
                 // Texture addressing
                 graphics.SetSamplerState(TextureAddress.Wrap);
