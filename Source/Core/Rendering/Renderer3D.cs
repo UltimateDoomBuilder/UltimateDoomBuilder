@@ -1129,6 +1129,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
                             // [ZZ] check if we want stencil
                             graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
+                            graphics.SetUniform(UniformName.stencilShaded, t.StencilShaded ? 1 : 0);
 
                             // [ZZ] apply desaturation
                             if (t.Thing.Sector != null)
@@ -1148,7 +1149,8 @@ namespace CodeImp.DoomBuilder.Rendering
 
                     // [ZZ]
                     graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
-                }
+                    graphics.SetUniform(UniformName.stencilShaded, 0);
+				}
 
                 // Texture addressing
                 graphics.SetSamplerState(TextureAddress.Wrap);
@@ -1501,6 +1503,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
                         // [ZZ] check if we want stencil
                         graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
+                        graphics.SetUniform(UniformName.stencilShaded, t.StencilShaded ? 1 : 0);
 
                         //
                         graphics.SetUniform(UniformName.desaturation, (float)t.Thing.Sector.Desaturation);
@@ -1518,6 +1521,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
                 // [ZZ] check if we want stencil
                 graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
+                graphics.SetUniform(UniformName.stencilShaded, 0);
 
                 // Texture addressing
                 graphics.SetSamplerState(TextureAddress.Wrap);

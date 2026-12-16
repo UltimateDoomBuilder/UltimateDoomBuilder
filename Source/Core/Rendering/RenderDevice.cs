@@ -53,6 +53,7 @@ namespace CodeImp.DoomBuilder.Rendering
             DeclareUniform(UniformName.FillColor, "fillColor", UniformType.Vec4f);
             DeclareUniform(UniformName.vertexColor, "vertexColor", UniformType.Vec4f);
             DeclareUniform(UniformName.stencilColor, "stencilColor", UniformType.Vec4f);
+            DeclareUniform(UniformName.stencilShaded, "stencilShaded", UniformType.Int);
             DeclareUniform(UniformName.lightPosAndRadius, "lightPosAndRadius", UniformType.Vec4fArray);
             DeclareUniform(UniformName.lightOrientation, "lightOrientation", UniformType.Vec4fArray);
             DeclareUniform(UniformName.light2Radius, "light2Radius", UniformType.Vec2fArray);
@@ -788,6 +789,7 @@ namespace CodeImp.DoomBuilder.Rendering
         FillColor,
         vertexColor,
         stencilColor,
+        stencilShaded,
         lightPosAndRadius,
         lightOrientation,
         light2Radius,

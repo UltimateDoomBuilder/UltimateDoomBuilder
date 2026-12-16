@@ -8,6 +8,7 @@ uniforms
 	
 	vec4 highlightcolor;
 	vec4 stencilColor;
+	int stencilShaded;
 	float desaturation;
 
 	vec4 fogsettings;
@@ -127,6 +128,23 @@ functions
 		return color;
 	}
 
+	vec4 applyStencil(vec4 tcolor)
+	{
+		return mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+	}
+
+	vec4 applyShaded(vec4 tcolor)
+	{
+		// perceptual luminance
+	    float mask = dot(tcolor.rgb, vec3(0.2126, 0.7152, 0.0722));
+		return vec4(stencilColor.rgb, mask * tcolor.a);
+	}
+
+	vec4 applyRenderStyle(vec4 tcolor)
+	{
+		return stencilShaded == 1 ? applyShaded(tcolor) : applyStencil(tcolor);
+	}
+
 	vec4 desaturate(vec4 texel)
 	{
 		float gray = (texel.r * 0.3 + texel.g * 0.56 + texel.b * 0.14);	
@@ -244,7 +262,7 @@ shader world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		tcolor = applyRenderStyle(tcolor);
 		tcolor = getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal);
 		out.FragColor = desaturate(tcolor);
 
@@ -261,7 +279,7 @@ shader world3d_fullbright extends world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		tcolor = applyRenderStyle(tcolor);
 		tcolor.a *= v2f.Color.a;
 		out.FragColor = tcolor;
 
@@ -278,7 +296,7 @@ shader world3d_main_highlight extends world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		tcolor = applyRenderStyle(tcolor);
 		tcolor = getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal);
 		if (tcolor.a == 0.0)
 		{
@@ -305,7 +323,7 @@ shader world3d_fullbright_highlight extends world3d_fullbright
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		tcolor = applyRenderStyle(tcolor);
 		if(tcolor.a == 0.0)
 		{
 			out.FragColor = tcolor;
@@ -383,7 +401,7 @@ shader world3d_main_fog extends world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		tcolor = applyRenderStyle(tcolor);
 		tcolor = getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal);
 		if (tcolor.a == 0.0)
 		{
@@ -407,7 +425,7 @@ shader world3d_main_highlight_fog extends world3d_main_fog
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		tcolor = applyRenderStyle(tcolor);
 		tcolor = vec4(getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal).rgb, tcolor.a);
 		if (tcolor.a == 0.0)
 		{

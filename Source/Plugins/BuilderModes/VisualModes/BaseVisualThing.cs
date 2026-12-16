@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Rendering;
@@ -106,6 +107,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(Thing.Sector != null)
 			{
 				string renderstyle = info.RenderStyle.ToLowerInvariant();
+				stencilShaded = renderstyle.EndsWith("shaded");
 				alpha = info.AlphaByte;
 				
 				if(General.Map.UDMF)
@@ -123,9 +125,10 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					else if(Thing.Fields.ContainsKey("renderstyle"))
 					{
 						renderstyle = Thing.Fields.GetValue("renderstyle", renderstyle).ToLowerInvariant();
+						stencilShaded = renderstyle.EndsWith("shaded");
 					}
 
-					if((renderstyle == "add" || renderstyle == "translucent" || renderstyle == "subtract" || renderstyle == "translucentstencil" || renderstyle == "addshaded") 
+					if(Array.IndexOf(new[] {"add", "translucent", "subtract", "translucentstencil", "shaded", "addshaded"}, renderstyle) >= 0
 						&& Thing.Fields.ContainsKey("alpha"))
 					{
 						alpha = (byte)(General.Clamp(Thing.Fields.GetValue("alpha", info.Alpha), 0.0, 1.0) * 255.0);
@@ -141,14 +144,14 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						stencilColor = PixelColor.FromInt(PixelColor.INT_BLACK);
 					}
 
-					if (renderstyle.EndsWith("stencil") || renderstyle == "addshaded" || renderstyle == "shaded")
+					if (renderstyle.EndsWith("stencil") || renderstyle.EndsWith("shaded"))
                     {
                         stencilColor = PixelColor.FromInt(UniFields.GetInteger(Thing.Fields, "fillcolor", 0));
                         stencilColor.a = 255; // 0xFF alpha means nothing was read. 0x00 alpha means there was a valid fillcolor.
                     }
 					else if(renderstyle != "shadow")
 						stencilColor.a = 0;
-                }
+				}
 				else if(General.Map.HEXEN)
 				{
 					if(Thing.IsFlagSet("2048"))
@@ -169,7 +172,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					case "translucent":
 					case "subtract":
 					case "soultrans":
-					case "translucentstencil":
+					case "translucentstencil": 
+					case "shaded":
 					case "shadow":
 						RenderPass = RenderPass.Alpha;
 						break;
