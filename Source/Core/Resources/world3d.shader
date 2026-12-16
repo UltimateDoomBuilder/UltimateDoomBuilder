@@ -8,7 +8,7 @@ uniforms
 	
 	vec4 highlightcolor;
 	vec4 stencilColor;
-	int stencilShaded;
+	int renderStyle;
 	float desaturation;
 
 	vec4 fogsettings;
@@ -128,21 +128,24 @@ functions
 		return color;
 	}
 
-	vec4 applyStencil(vec4 tcolor)
-	{
-		return mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
-	}
-
-	vec4 applyShaded(vec4 tcolor)
-	{
-		// perceptual luminance
-	    float mask = dot(tcolor.rgb, vec3(0.2126, 0.7152, 0.0722));
-		return vec4(stencilColor.rgb, mask * tcolor.a);
-	}
-
 	vec4 applyRenderStyle(vec4 tcolor)
 	{
-		return stencilShaded == 1 ? applyShaded(tcolor) : applyStencil(tcolor);
+	    if (renderStyle == 1) // Shaded and Additive Shaded
+		{
+			float mask = dot(tcolor.rgb, vec3(0.2126, 0.7152, 0.0722)); // perceptual luminance
+			return vec4(stencilColor.rgb, mask * tcolor.a);
+		}
+	    else if (renderStyle == 2) // Shadow
+		{
+	   		return vec4(tcolor.rgb * 0.5, tcolor.a * 0.44);
+		}
+		else if (renderStyle == 3) // Subtractive
+		{
+		    return vec4(tcolor.rgb, tcolor.a);
+		}
+
+		// stencil - 0 / default as before
+		return mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
 	}
 
 	vec4 desaturate(vec4 texel)

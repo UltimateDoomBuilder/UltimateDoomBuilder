@@ -1129,7 +1129,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
                             // [ZZ] check if we want stencil
                             graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
-                            graphics.SetUniform(UniformName.stencilShaded, t.StencilShaded ? 1 : 0);
+                            graphics.SetUniform(UniformName.renderStyle, (int)t.RenderStyle);
 
                             // [ZZ] apply desaturation
                             if (t.Thing.Sector != null)
@@ -1149,7 +1149,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
                     // [ZZ]
                     graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
-                    graphics.SetUniform(UniformName.stencilShaded, 0);
+                    graphics.SetUniform(UniformName.renderStyle, (int)ThingRenderStyle.DEFAULT);
 				}
 
                 // Texture addressing
@@ -1503,7 +1503,19 @@ namespace CodeImp.DoomBuilder.Rendering
 
                         // [ZZ] check if we want stencil
                         graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
-                        graphics.SetUniform(UniformName.stencilShaded, t.StencilShaded ? 1 : 0);
+                        graphics.SetUniform(UniformName.renderStyle, (int)t.RenderStyle);
+                        if (t.RenderStyle == ThingRenderStyle.SUBTRACTIVE)
+                        {
+	                        graphics.SetBlendOperation(BlendOperation.ReverseSubtract);
+	                        graphics.SetSourceBlend(Blend.SourceAlpha);
+	                        graphics.SetDestinationBlend(Blend.One);
+                        }
+                        else
+                        {
+	                        graphics.SetBlendOperation(BlendOperation.Add);
+	                        graphics.SetSourceBlend(Blend.SourceAlpha);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+                        }
 
                         //
                         graphics.SetUniform(UniformName.desaturation, (float)t.Thing.Sector.Desaturation);
@@ -1521,7 +1533,10 @@ namespace CodeImp.DoomBuilder.Rendering
 
                 // [ZZ] check if we want stencil
                 graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
-                graphics.SetUniform(UniformName.stencilShaded, 0);
+                graphics.SetUniform(UniformName.renderStyle, (int)ThingRenderStyle.DEFAULT);
+                graphics.SetBlendOperation(BlendOperation.Add);
+                graphics.SetSourceBlend(Blend.SourceAlpha);
+                graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
 
                 // Texture addressing
                 graphics.SetSamplerState(TextureAddress.Wrap);

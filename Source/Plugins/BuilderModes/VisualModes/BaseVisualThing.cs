@@ -107,7 +107,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			if(Thing.Sector != null)
 			{
 				string renderstyle = info.RenderStyle.ToLowerInvariant();
-				stencilShaded = renderstyle.EndsWith("shaded");
+				renderStyle = ThingRenderStyle.DEFAULT;
 				alpha = info.AlphaByte;
 				
 				if(General.Map.UDMF)
@@ -125,7 +125,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					else if(Thing.Fields.ContainsKey("renderstyle"))
 					{
 						renderstyle = Thing.Fields.GetValue("renderstyle", renderstyle).ToLowerInvariant();
-						stencilShaded = renderstyle.EndsWith("shaded");
 					}
 
 					if(Array.IndexOf(new[] {"add", "translucent", "subtract", "translucentstencil", "shaded", "addshaded"}, renderstyle) >= 0
@@ -140,17 +139,28 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 					else if(renderstyle == "shadow")
 					{
-						alpha = 76; // about 0.3
-						stencilColor = PixelColor.FromInt(PixelColor.INT_BLACK);
+						renderStyle = ThingRenderStyle.SHADOW;
 					}
 
 					if (renderstyle.EndsWith("stencil") || renderstyle.EndsWith("shaded"))
                     {
                         stencilColor = PixelColor.FromInt(UniFields.GetInteger(Thing.Fields, "fillcolor", 0));
                         stencilColor.a = 255; // 0xFF alpha means nothing was read. 0x00 alpha means there was a valid fillcolor.
+
+                        if (renderstyle.EndsWith("shaded"))
+                        {
+	                        renderStyle = ThingRenderStyle.SHADED;
+                        }
                     }
-					else if(renderstyle != "shadow")
+					else if (renderstyle != "shadow")
+					{
 						stencilColor.a = 0;
+					}
+
+					if (renderstyle == "subtract")
+					{
+						renderStyle = ThingRenderStyle.SUBTRACTIVE;
+					}
 				}
 				else if(General.Map.HEXEN)
 				{
