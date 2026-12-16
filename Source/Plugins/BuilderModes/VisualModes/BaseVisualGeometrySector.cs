@@ -878,24 +878,26 @@ namespace CodeImp.DoomBuilder.BuilderModes
 
 				angle = General.ClampAngle(angle);
 
-				if(angle > 315 || angle < 46) 
-				{
-					//already correct
-				} 
-				else if(angle > 225) 
-				{
-					vertical = p.X;
-					horizontal = -p.Y;
-				} 
-				else if(angle > 135) 
+				if (angle > 315 || angle < 46)
 				{
 					horizontal = -p.X;
 					vertical = -p.Y;
-				} 
-				else 
+				}
+				else if (angle > 225)
 				{
 					vertical = -p.X;
 					horizontal = p.Y;
+				}
+				else if (angle > 135)
+				{
+					// Already correct
+					//horizontal = p.X;
+					//vertical = p.Y;
+				}
+				else // Between 46 and 135 degrees
+				{
+					vertical = p.X;
+					horizontal = -p.Y;
 				}
 			}
 
