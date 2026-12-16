@@ -138,7 +138,7 @@ functions
 		}
 	    else if (renderStyle == 2) // Shadow
 		{
-	   		return vec4(tcolor.rgb * 0.4, tcolor.a * 0.44);
+	   		return vec4(tcolor.rgb * 0.2, tcolor.a * 0.44);
 		}
 		else if (renderStyle == 3) // Subtractive
 		{
