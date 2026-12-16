@@ -54,7 +54,7 @@ namespace CodeImp.DoomBuilder.Rendering
             DeclareUniform(UniformName.vertexColor, "vertexColor", UniformType.Vec4f);
             DeclareUniform(UniformName.stencilColor, "stencilColor", UniformType.Vec4f);
             DeclareUniform(UniformName.renderStyle, "renderStyle", UniformType.Int);
-            DeclareUniform(UniformName.timer, "timer", UniformType.Float);
+            DeclareUniform(UniformName.rngValue, "rngValue", UniformType.Float);
             DeclareUniform(UniformName.lightPosAndRadius, "lightPosAndRadius", UniformType.Vec4fArray);
             DeclareUniform(UniformName.lightOrientation, "lightOrientation", UniformType.Vec4fArray);
             DeclareUniform(UniformName.light2Radius, "light2Radius", UniformType.Vec2fArray);
@@ -810,7 +810,7 @@ namespace CodeImp.DoomBuilder.Rendering
 		lightStrengthAndLinearity,
 		useLightStrength,
         renderStyle,
-		timer,
+		rngValue,
     }
 
     public enum VertexFormat : int { Flat, World }

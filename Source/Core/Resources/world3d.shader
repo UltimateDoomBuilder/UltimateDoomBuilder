@@ -5,7 +5,7 @@ uniforms
 	mat4 projection;
 	mat4 modelnormal;
 	vec4 campos;
-	float timer;
+	float rngValue;
 
 	vec4 highlightcolor;
 	vec4 stencilColor;
@@ -146,9 +146,9 @@ functions
 		}
 		else if (renderStyle == 4) // simulated Fuzzy
 		{
-			float anim = floor(timer * 30.0);
+			float anim = floor(rngValue * 100.0);
 		    vec2 texel = floor(uv * vec2(textureSize(texture1, 0)));
-			float n = fract(sin(dot(texel, vec2(12.9898, 78.233)) + anim) * 43758.5453); // randomize
+			float n = fract(sin(dot(texel + anim, vec2(12.9898, 78.233))) * 43758.5453); // randomize
 		    float a = mix(0.25, 0.8, pow(n, 4.0));
 		    return vec4(vec3(0.0), tcolor.a * a);
 		}

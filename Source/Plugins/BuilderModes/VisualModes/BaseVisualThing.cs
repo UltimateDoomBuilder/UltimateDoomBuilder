@@ -128,7 +128,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						renderstyle = Thing.Fields.GetValue("renderstyle", renderstyle).ToLowerInvariant();
 					}
 
-					if(Array.IndexOf(new[] {"add", "translucent", "subtract", "translucentstencil", "shaded", "addshaded"}, renderstyle) >= 0
+					if(renderstyle == "add" || renderstyle == "translucent" || renderstyle ==  "subtract" || renderstyle ==  "translucentstencil" || renderstyle ==  "shaded" || renderstyle ==  "addshaded"
 						&& Thing.Fields.ContainsKey("alpha"))
 					{
 						alpha = (byte)(General.Clamp(Thing.Fields.GetValue("alpha", info.Alpha), 0.0, 1.0) * 255.0);
