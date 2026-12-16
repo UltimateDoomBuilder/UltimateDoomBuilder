@@ -5,7 +5,8 @@ uniforms
 	mat4 projection;
 	mat4 modelnormal;
 	vec4 campos;
-	
+	float timer;
+
 	vec4 highlightcolor;
 	vec4 stencilColor;
 	int renderStyle;
@@ -128,7 +129,7 @@ functions
 		return color;
 	}
 
-	vec4 applyRenderStyle(vec4 tcolor)
+	vec4 applyRenderStyle(vec4 tcolor, vec2 uv)
 	{
 	    if (renderStyle == 1) // Shaded and Additive Shaded
 		{
@@ -137,11 +138,19 @@ functions
 		}
 	    else if (renderStyle == 2) // Shadow
 		{
-	   		return vec4(tcolor.rgb * 0.5, tcolor.a * 0.44);
+	   		return vec4(tcolor.rgb * 0.4, tcolor.a * 0.44);
 		}
 		else if (renderStyle == 3) // Subtractive
 		{
 		    return vec4(tcolor.rgb, tcolor.a);
+		}
+		else if (renderStyle == 4) // simulated Fuzzy
+		{
+			float anim = floor(timer * 30.0);
+		    vec2 texel = floor(uv * vec2(textureSize(texture1, 0)));
+			float n = fract(sin(dot(texel, vec2(12.9898, 78.233)) + anim) * 43758.5453); // randomize
+		    float a = mix(0.25, 0.8, pow(n, 4.0));
+		    return vec4(vec3(0.0), tcolor.a * a);
 		}
 
 		// stencil - 0 / default as before
@@ -265,7 +274,7 @@ shader world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = applyRenderStyle(tcolor);
+		tcolor = applyRenderStyle(tcolor, v2f.UV);
 		tcolor = getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal);
 		out.FragColor = desaturate(tcolor);
 
@@ -282,7 +291,7 @@ shader world3d_fullbright extends world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = applyRenderStyle(tcolor);
+		tcolor = applyRenderStyle(tcolor, v2f.UV);
 		tcolor.a *= v2f.Color.a;
 		out.FragColor = tcolor;
 
@@ -299,7 +308,7 @@ shader world3d_main_highlight extends world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = applyRenderStyle(tcolor);
+		tcolor = applyRenderStyle(tcolor, v2f.UV);
 		tcolor = getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal);
 		if (tcolor.a == 0.0)
 		{
@@ -326,7 +335,7 @@ shader world3d_fullbright_highlight extends world3d_fullbright
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = applyRenderStyle(tcolor);
+		tcolor = applyRenderStyle(tcolor, v2f.UV);
 		if(tcolor.a == 0.0)
 		{
 			out.FragColor = tcolor;
@@ -404,7 +413,7 @@ shader world3d_main_fog extends world3d_main
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = applyRenderStyle(tcolor);
+		tcolor = applyRenderStyle(tcolor, v2f.UV);
 		tcolor = getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal);
 		if (tcolor.a == 0.0)
 		{
@@ -428,7 +437,7 @@ shader world3d_main_highlight_fog extends world3d_main_fog
 	fragment
 	{
 		vec4 tcolor = texture(texture1, v2f.UV + vec2(0.0, (v2f.UV.x - skew.x) * skew.y));
-		tcolor = applyRenderStyle(tcolor);
+		tcolor = applyRenderStyle(tcolor, v2f.UV);
 		tcolor = vec4(getDynLightContribution(tcolor, v2f.Color, v2f.PosW, v2f.Normal).rgb, tcolor.a);
 		if (tcolor.a == 0.0)
 		{

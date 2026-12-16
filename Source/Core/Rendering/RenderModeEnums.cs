@@ -38,5 +38,6 @@
 		SHADED = 1,
 		SHADOW = 2,
 		SUBTRACTIVE = 3,
+		FUZZY = 4,
 	}
 }

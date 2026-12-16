@@ -106,6 +106,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			byte alpha = 255;
 			if(Thing.Sector != null)
 			{
+				// set render style and alpha
 				string renderstyle = info.RenderStyle.ToLowerInvariant();
 				renderStyle = ThingRenderStyle.DEFAULT;
 				alpha = info.AlphaByte;
@@ -142,25 +143,31 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						renderStyle = ThingRenderStyle.SHADOW;
 					}
 
+					// set stencil color
 					if (renderstyle.EndsWith("stencil") || renderstyle.EndsWith("shaded"))
                     {
                         stencilColor = PixelColor.FromInt(UniFields.GetInteger(Thing.Fields, "fillcolor", 0));
                         stencilColor.a = 255; // 0xFF alpha means nothing was read. 0x00 alpha means there was a valid fillcolor.
-
-                        if (renderstyle.EndsWith("shaded"))
-                        {
-	                        renderStyle = ThingRenderStyle.SHADED;
-                        }
                     }
-					else if (renderstyle != "shadow")
+					else
 					{
 						stencilColor.a = 0;
 					}
 
-					if (renderstyle == "subtract")
+					// set shader render style
+					if (renderstyle.EndsWith("shaded"))
+					{
+						renderStyle = ThingRenderStyle.SHADED;
+					}
+					else if (renderstyle == "subtract")
 					{
 						renderStyle = ThingRenderStyle.SUBTRACTIVE;
 					}
+					else if (renderstyle.EndsWith("fuzzy"))
+					{
+						renderStyle = ThingRenderStyle.FUZZY;
+					}
+
 				}
 				else if(General.Map.HEXEN)
 				{
@@ -180,17 +187,19 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				switch(renderstyle)
 				{
 					case "translucent":
-					case "subtract":
 					case "soultrans":
 					case "translucentstencil": 
 					case "shaded":
 					case "shadow":
+					case "fuzzy":
+					case "optfuzzy":
 						RenderPass = RenderPass.Alpha;
 						break;
 
 					case "add":
                     case "addstencil":
 					case "addshaded":
+					case "subtract":
 						RenderPass = RenderPass.Additive;
 						break;
 

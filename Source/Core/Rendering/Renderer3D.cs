@@ -131,6 +131,9 @@ namespace CodeImp.DoomBuilder.Rendering
         private readonly System.Diagnostics.Stopwatch fpsWatch;
         private readonly TextLabel fpsLabel;
 
+        // RNG for Fuzzy render style
+        private readonly Random _rng = new Random();
+        
         #endregion
 
         #region ================== Properties
@@ -897,6 +900,7 @@ namespace CodeImp.DoomBuilder.Rendering
         Texture texture = UseIndexedTexture ? curtexture.IndexedTexture : curtexture.Texture;
         graphics.SetTexture(texture);
         graphics.SetUniform(UniformName.drawPaletted, texture.UserData == ImageData.TEXTURE_INDEXED);
+        graphics.SetUniform(UniformName.timer, (float)_rng.NextDouble());
 
 				//mxd. Sort geometry by sector index
 				group.Value.Sort((g1, g2) => g1.Sector.Sector.FixedIndex - g2.Sector.Sector.FixedIndex);
