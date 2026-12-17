@@ -227,7 +227,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				bool floorRequired = ef.VavoomType; //mxd
 				bool ceilingRequired = ef.VavoomType; //mxd
 
-				if(ef.VavoomType || !ef.IgnoreBottomHeight) 
+				if(ef.Ceiling != null && (ef.VavoomType || !ef.IgnoreBottomHeight)) 
 				{
 					//mxd. check if 3d floor is between real floor and ceiling
 					if(!ef.VavoomType) 
@@ -268,7 +268,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 
 				//mxd. check if 3d ceiling is between real floor and ceiling
-				if(!ef.VavoomType) 
+				if(ef.Floor != null && !ef.VavoomType) 
 				{
 					if(ef.Floor.plane.GetInverted().Normal != ceiling.Level.plane.Normal
 						|| ef.Floor.plane.Normal != floor.Level.plane.Normal) 
@@ -286,7 +286,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				}
 
 				//mxd. Create a ceiling
-				if(ceilingRequired && ef.Floor.sector.IsDisposed == false) 
+				if(ceilingRequired && ef.Floor != null && ef.Floor.sector.IsDisposed == false) 
 				{
 					VisualCeiling vc = (i < extraceilings.Count) ? extraceilings[i] : new VisualCeiling(mode, this);
 					if(vc.Setup(ef.Floor, ef)) 
