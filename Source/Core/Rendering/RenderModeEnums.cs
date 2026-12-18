@@ -30,4 +30,18 @@
 		HIGHLIGHT = 1,
 		SELECTION = 2,
 	}
+
+	// is it ok for it to be here?
+	public enum ThingRenderStyle
+	{
+		DEFAULT = 0,
+		SHADED = 1,
+		SHADOW = 2,
+		FUZZY = 3,
+		SUBTRACTIVE = 4,
+		COLORADD = 5,
+		COLORBLEND = 6,
+		MULTIPLY = 7,
+		INVERSEMULTIPLY = 8
+	}
 }

@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using CodeImp.DoomBuilder.Map;
 using CodeImp.DoomBuilder.Rendering;
@@ -105,7 +106,9 @@ namespace CodeImp.DoomBuilder.BuilderModes
 			byte alpha = 255;
 			if(Thing.Sector != null)
 			{
+				// set render style and alpha
 				string renderstyle = info.RenderStyle.ToLowerInvariant();
+				renderStyle = ThingRenderStyle.DEFAULT;
 				alpha = info.AlphaByte;
 				
 				if(General.Map.UDMF)
@@ -125,7 +128,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						renderstyle = Thing.Fields.GetValue("renderstyle", renderstyle).ToLowerInvariant();
 					}
 
-					if((renderstyle == "add" || renderstyle == "translucent" || renderstyle == "subtract" || renderstyle == "translucentstencil" || renderstyle == "addshaded") 
+					if(renderstyle == "add" || renderstyle == "translucent" || renderstyle ==  "subtract" || renderstyle ==  "translucentstencil" || renderstyle ==  "shaded" || renderstyle ==  "addshaded"
 						&& Thing.Fields.ContainsKey("alpha"))
 					{
 						alpha = (byte)(General.Clamp(Thing.Fields.GetValue("alpha", info.Alpha), 0.0, 1.0) * 255.0);
@@ -135,20 +138,49 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						// Lost Soul trasparency is controlled by a CVAR (see https://zdoom.org/wiki/CVARs:Display#transsouls), let's use the default 0.75 here
 						alpha = 192;
 					}
-					else if(renderstyle == "shadow")
-					{
-						alpha = 76; // about 0.3
-						stencilColor = PixelColor.FromInt(PixelColor.INT_BLACK);
-					}
 
-					if (renderstyle.EndsWith("stencil"))
+					// set stencil color
+					if (renderstyle.EndsWith("stencil") || renderstyle.EndsWith("shaded"))
                     {
                         stencilColor = PixelColor.FromInt(UniFields.GetInteger(Thing.Fields, "fillcolor", 0));
                         stencilColor.a = 255; // 0xFF alpha means nothing was read. 0x00 alpha means there was a valid fillcolor.
                     }
-					else if(renderstyle != "shadow")
+					else
+					{
 						stencilColor.a = 0;
-                }
+					}
+
+					// set shader render style
+					switch (renderstyle)
+					{
+						case "shaded":
+						case "addshaded":
+							renderStyle = ThingRenderStyle.SHADED;
+							break;
+						case "shadow":
+							renderStyle = ThingRenderStyle.SHADOW;
+							break;
+						case "fuzzy":
+						case "optfuzzy":
+							renderStyle = ThingRenderStyle.FUZZY;
+							break;
+						case "subtract":
+							renderStyle = ThingRenderStyle.SUBTRACTIVE;
+							break;
+						case "coloradd":
+							renderStyle = ThingRenderStyle.COLORADD;
+							break;
+						case "colorblend":
+							renderStyle = ThingRenderStyle.COLORBLEND;
+							break;
+						case "multiply":
+							renderStyle = ThingRenderStyle.MULTIPLY;
+							break;
+						case "inversemultiply":
+							renderStyle = ThingRenderStyle.INVERSEMULTIPLY;
+							break;
+					}
+				}
 				else if(General.Map.HEXEN)
 				{
 					if(Thing.IsFlagSet("2048"))
@@ -167,16 +199,23 @@ namespace CodeImp.DoomBuilder.BuilderModes
 				switch(renderstyle)
 				{
 					case "translucent":
-					case "subtract":
 					case "soultrans":
-					case "translucentstencil":
+					case "translucentstencil": 
+					case "shaded":
 					case "shadow":
+					case "fuzzy":
+					case "optfuzzy":
+					case "multiply":
+					case "inversemultiply":
 						RenderPass = RenderPass.Alpha;
 						break;
 
 					case "add":
                     case "addstencil":
 					case "addshaded":
+					case "subtract":
+					case "coloradd":
+					case "colorblend":
 						RenderPass = RenderPass.Additive;
 						break;
 
@@ -184,8 +223,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						RenderPass = RenderPass.Mask;
 						alpha = 0;
 						break;
-
-					// Many render styles are not supported yet...
+					
 					default:
 						RenderPass = RenderPass.Mask;
 						alpha = 255;

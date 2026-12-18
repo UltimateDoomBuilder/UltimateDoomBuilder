@@ -131,6 +131,9 @@ namespace CodeImp.DoomBuilder.Rendering
         private readonly System.Diagnostics.Stopwatch fpsWatch;
         private readonly TextLabel fpsLabel;
 
+        // RNG for Fuzzy render style
+        private readonly Random _rng = new Random();
+        
         #endregion
 
         #region ================== Properties
@@ -1129,6 +1132,7 @@ namespace CodeImp.DoomBuilder.Rendering
 
                             // [ZZ] check if we want stencil
                             graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
+                            graphics.SetUniform(UniformName.renderStyle, (int)t.RenderStyle);
 
                             // [ZZ] apply desaturation
                             if (t.Thing.Sector != null)
@@ -1148,7 +1152,8 @@ namespace CodeImp.DoomBuilder.Rendering
 
                     // [ZZ]
                     graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
-                }
+                    graphics.SetUniform(UniformName.renderStyle, (int)ThingRenderStyle.DEFAULT);
+				}
 
                 // Texture addressing
                 graphics.SetSamplerState(TextureAddress.Wrap);
@@ -1212,6 +1217,7 @@ namespace CodeImp.DoomBuilder.Rendering
             graphics.SetUniform(UniformName.ignoreNormals, false);
 			
             graphics.SetUniform(UniformName.useLightStrength, General.Map.Data.MapInfo.LightAttenuationMode == "InverseSquare");
+			graphics.SetUniform(UniformName.rngValue, (float)_rng.NextDouble());
 
             bool hadlights = false;
 
@@ -1501,7 +1507,51 @@ namespace CodeImp.DoomBuilder.Rendering
 
                         // [ZZ] check if we want stencil
                         graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
+                        graphics.SetUniform(UniformName.renderStyle, (int)t.RenderStyle);
+                        
+                        if (t.RenderStyle == ThingRenderStyle.SUBTRACTIVE)
+                        {
+	                        graphics.SetBlendOperation(BlendOperation.ReverseSubtract);
+                        }
+                        else
+                        {
+	                        graphics.SetBlendOperation(BlendOperation.Add);
+                        }
+                        
+                        // reset these every time because of the render styles
+                        graphics.SetSourceBlend(Blend.SourceAlpha);
+                        switch(t.RenderPass)
+                        {
+	                        case RenderPass.Additive:
+		                        graphics.SetDestinationBlend(Blend.One);
+		                        break;
 
+	                        case RenderPass.Alpha:
+		                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+		                        break;
+                        }
+                        
+                        if (t.RenderStyle == ThingRenderStyle.MULTIPLY)
+                        {
+	                        graphics.SetSourceBlend(Blend.DestinationColor);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+                        }
+                        else if (t.RenderStyle == ThingRenderStyle.INVERSEMULTIPLY)
+                        {
+	                        graphics.SetSourceBlend(Blend.InverseDestinationColor);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+                        }
+                        else if (t.RenderStyle == ThingRenderStyle.COLORBLEND)
+                        {
+	                        graphics.SetSourceBlend(Blend.SourceColor);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceColor);
+                        }
+                        else if (t.RenderStyle == ThingRenderStyle.COLORADD)
+                        {
+	                        graphics.SetSourceBlend(Blend.SourceColor);
+	                        graphics.SetDestinationBlend(Blend.One);
+                        }
+                        
                         //
                         graphics.SetUniform(UniformName.desaturation, (float)t.Thing.Sector.Desaturation);
 
@@ -1518,6 +1568,8 @@ namespace CodeImp.DoomBuilder.Rendering
 
                 // [ZZ] check if we want stencil
                 graphics.SetUniform(UniformName.stencilColor, new Color4(1f, 1f, 1f, 0f));
+                graphics.SetUniform(UniformName.renderStyle, (int)ThingRenderStyle.DEFAULT);
+                graphics.SetBlendOperation(BlendOperation.Add);
 
                 // Texture addressing
                 graphics.SetSamplerState(TextureAddress.Wrap);

@@ -100,6 +100,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 
         // [ZZ]
         protected PixelColor stencilColor;
+        protected ThingRenderStyle renderStyle;
 		
 		#endregion
 		
@@ -152,6 +153,7 @@ namespace CodeImp.DoomBuilder.VisualModes
 
         // [ZZ]
         public PixelColor StencilColor { get { return stencilColor; } }
+        public ThingRenderStyle RenderStyle { get { return renderStyle; } }
 
         // [ZZ] this is used for spotlights
         public Vector3f VectorLookAt

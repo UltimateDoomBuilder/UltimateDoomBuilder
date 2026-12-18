@@ -53,6 +53,8 @@ namespace CodeImp.DoomBuilder.Rendering
             DeclareUniform(UniformName.FillColor, "fillColor", UniformType.Vec4f);
             DeclareUniform(UniformName.vertexColor, "vertexColor", UniformType.Vec4f);
             DeclareUniform(UniformName.stencilColor, "stencilColor", UniformType.Vec4f);
+            DeclareUniform(UniformName.renderStyle, "renderStyle", UniformType.Int);
+            DeclareUniform(UniformName.rngValue, "rngValue", UniformType.Float);
             DeclareUniform(UniformName.lightPosAndRadius, "lightPosAndRadius", UniformType.Vec4fArray);
             DeclareUniform(UniformName.lightOrientation, "lightOrientation", UniformType.Vec4fArray);
             DeclareUniform(UniformName.light2Radius, "light2Radius", UniformType.Vec2fArray);
@@ -806,12 +808,14 @@ namespace CodeImp.DoomBuilder.Rendering
         doomlightlevels,
         skew,
 		lightStrengthAndLinearity,
-		useLightStrength
+		useLightStrength,
+        renderStyle,
+		rngValue,
     }
 
     public enum VertexFormat : int { Flat, World }
     public enum Cull : int { None, Clockwise }
-    public enum Blend : int { InverseSourceAlpha, SourceAlpha, One }
+    public enum Blend : int { InverseSourceAlpha, SourceAlpha, One, SourceColor, InverseSourceColor, DestinationColor, InverseDestinationColor }
     public enum BlendOperation : int { Add, ReverseSubtract }
     public enum FillMode : int { Solid, Wireframe }
     public enum TextureAddress : int { Wrap, Clamp }
