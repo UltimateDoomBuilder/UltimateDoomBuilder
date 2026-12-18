@@ -900,7 +900,6 @@ namespace CodeImp.DoomBuilder.Rendering
         Texture texture = UseIndexedTexture ? curtexture.IndexedTexture : curtexture.Texture;
         graphics.SetTexture(texture);
         graphics.SetUniform(UniformName.drawPaletted, texture.UserData == ImageData.TEXTURE_INDEXED);
-        graphics.SetUniform(UniformName.rngValue, (float)_rng.NextDouble());
 
 				//mxd. Sort geometry by sector index
 				group.Value.Sort((g1, g2) => g1.Sector.Sector.FixedIndex - g2.Sector.Sector.FixedIndex);
@@ -1218,6 +1217,7 @@ namespace CodeImp.DoomBuilder.Rendering
             graphics.SetUniform(UniformName.ignoreNormals, false);
 			
             graphics.SetUniform(UniformName.useLightStrength, General.Map.Data.MapInfo.LightAttenuationMode == "InverseSquare");
+			graphics.SetUniform(UniformName.rngValue, (float)_rng.NextDouble());
 
             bool hadlights = false;
 
@@ -1508,6 +1508,7 @@ namespace CodeImp.DoomBuilder.Rendering
                         // [ZZ] check if we want stencil
                         graphics.SetUniform(UniformName.stencilColor, t.StencilColor.ToColorValue());
                         graphics.SetUniform(UniformName.renderStyle, (int)t.RenderStyle);
+                        
                         if (t.RenderStyle == ThingRenderStyle.SUBTRACTIVE)
                         {
 	                        graphics.SetBlendOperation(BlendOperation.ReverseSubtract);
@@ -1516,7 +1517,41 @@ namespace CodeImp.DoomBuilder.Rendering
                         {
 	                        graphics.SetBlendOperation(BlendOperation.Add);
                         }
+                        
+                        // reset these every time because of the render styles
+                        graphics.SetSourceBlend(Blend.SourceAlpha);
+                        switch(t.RenderPass)
+                        {
+	                        case RenderPass.Additive:
+		                        graphics.SetDestinationBlend(Blend.One);
+		                        break;
 
+	                        case RenderPass.Alpha:
+		                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+		                        break;
+                        }
+                        
+                        if (t.RenderStyle == ThingRenderStyle.MULTIPLY)
+                        {
+	                        graphics.SetSourceBlend(Blend.DestinationColor);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+                        }
+                        else if (t.RenderStyle == ThingRenderStyle.INVERSEMULTIPLY)
+                        {
+	                        graphics.SetSourceBlend(Blend.InverseDestinationColor);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceAlpha);
+                        }
+                        else if (t.RenderStyle == ThingRenderStyle.COLORBLEND)
+                        {
+	                        graphics.SetSourceBlend(Blend.SourceColor);
+	                        graphics.SetDestinationBlend(Blend.InverseSourceColor);
+                        }
+                        else if (t.RenderStyle == ThingRenderStyle.COLORADD)
+                        {
+	                        graphics.SetSourceBlend(Blend.SourceColor);
+	                        graphics.SetDestinationBlend(Blend.One);
+                        }
+                        
                         //
                         graphics.SetUniform(UniformName.desaturation, (float)t.Thing.Sector.Desaturation);
 

@@ -138,10 +138,6 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						// Lost Soul trasparency is controlled by a CVAR (see https://zdoom.org/wiki/CVARs:Display#transsouls), let's use the default 0.75 here
 						alpha = 192;
 					}
-					else if(renderstyle == "shadow")
-					{
-						renderStyle = ThingRenderStyle.SHADOW;
-					}
 
 					// set stencil color
 					if (renderstyle.EndsWith("stencil") || renderstyle.EndsWith("shaded"))
@@ -155,19 +151,35 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					}
 
 					// set shader render style
-					if (renderstyle.EndsWith("shaded"))
+					switch (renderstyle)
 					{
-						renderStyle = ThingRenderStyle.SHADED;
+						case "shaded":
+						case "addshaded":
+							renderStyle = ThingRenderStyle.SHADED;
+							break;
+						case "shadow":
+							renderStyle = ThingRenderStyle.SHADOW;
+							break;
+						case "fuzzy":
+						case "optfuzzy":
+							renderStyle = ThingRenderStyle.FUZZY;
+							break;
+						case "subtract":
+							renderStyle = ThingRenderStyle.SUBTRACTIVE;
+							break;
+						case "coloradd":
+							renderStyle = ThingRenderStyle.COLORADD;
+							break;
+						case "colorblend":
+							renderStyle = ThingRenderStyle.COLORBLEND;
+							break;
+						case "multiply":
+							renderStyle = ThingRenderStyle.MULTIPLY;
+							break;
+						case "inversemultiply":
+							renderStyle = ThingRenderStyle.INVERSEMULTIPLY;
+							break;
 					}
-					else if (renderstyle == "subtract")
-					{
-						renderStyle = ThingRenderStyle.SUBTRACTIVE;
-					}
-					else if (renderstyle.EndsWith("fuzzy"))
-					{
-						renderStyle = ThingRenderStyle.FUZZY;
-					}
-
 				}
 				else if(General.Map.HEXEN)
 				{
@@ -193,6 +205,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
 					case "shadow":
 					case "fuzzy":
 					case "optfuzzy":
+					case "multiply":
+					case "inversemultiply":
 						RenderPass = RenderPass.Alpha;
 						break;
 
@@ -200,6 +214,8 @@ namespace CodeImp.DoomBuilder.BuilderModes
                     case "addstencil":
 					case "addshaded":
 					case "subtract":
+					case "coloradd":
+					case "colorblend":
 						RenderPass = RenderPass.Additive;
 						break;
 
@@ -207,8 +223,7 @@ namespace CodeImp.DoomBuilder.BuilderModes
 						RenderPass = RenderPass.Mask;
 						alpha = 0;
 						break;
-
-					// Many render styles are not supported yet...
+					
 					default:
 						RenderPass = RenderPass.Mask;
 						alpha = 255;

@@ -131,30 +131,32 @@ functions
 
 	vec4 applyRenderStyle(vec4 tcolor, vec2 uv)
 	{
-	    if (renderStyle == 1) // Shaded and Additive Shaded
+		switch(renderStyle)
 		{
-			float mask = dot(tcolor.rgb, vec3(0.2126, 0.7152, 0.0722)); // perceptual luminance
-			return vec4(stencilColor.rgb, mask * tcolor.a);
-		}
-	    else if (renderStyle == 2) // Shadow
-		{
-	   		return vec4(tcolor.rgb * 0.2, tcolor.a * 0.44);
-		}
-		else if (renderStyle == 3) // Subtractive
-		{
-		    return vec4(tcolor.rgb, tcolor.a);
-		}
-		else if (renderStyle == 4) // simulated Fuzzy
-		{
-			float anim = floor(rngValue * 100.0);
-		    vec2 texel = floor(uv * vec2(textureSize(texture1, 0)));
-			float n = fract(sin(dot(texel + anim, vec2(12.9898, 78.233))) * 43758.5453); // randomize
-		    float a = mix(0.25, 0.8, pow(n, 4.0));
-		    return vec4(vec3(0.0), tcolor.a * a);
-		}
+			case 1: // Shaded and Additive Shaded
+				float mask = dot(tcolor.rgb, vec3(0.2126, 0.7152, 0.0722)); // perceptual luminance
+				return vec4(stencilColor.rgb, mask * tcolor.a);
 
-		// stencil - 0 / default as before
-		return mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+			case 2: // Shadow
+				return vec4(tcolor.rgb * 0.2, tcolor.a * 0.44);
+
+			case 3: // simulated Fuzzy
+				float anim = floor(rngValue * 100.0);
+			    vec2 texel = floor(uv * vec2(textureSize(texture1, 0)));
+				float n = fract(sin(dot(texel + anim, vec2(12.9898, 78.233))) * 43758.5453); // randomize
+			    float a = mix(0.25, 0.8, pow(n, 4.0));
+			    return vec4(vec3(0.0), tcolor.a * a);
+
+			case 4: // Subtractive
+			case 5: // ColorAdd
+			case 6: // ColorBlend
+			case 7: // Multiply
+			case 8: // Inverse Multiply
+				return vec4(tcolor.rgb, tcolor.a);
+
+			default: // stencil - 0 / default as before
+				return mix(tcolor, vec4(stencilColor.rgb, tcolor.a), stencilColor.a);
+		}
 	}
 
 	vec4 desaturate(vec4 texel)
@@ -283,6 +285,13 @@ shader world3d_main
 		#endif
 
 		if (fogsettings.x >= 0.0) out.FragColor = mix(out.FragColor, fogcolor, clamp((-v2f.viewpos.z - fogsettings.x) / (fogsettings.y - fogsettings.x), 0.0, 1.0));
+
+		// multiply RGB by final alpha after lighting and fog so transparent pixels remain zero for color based blend modes
+		if (renderStyle >= 5 && renderStyle <= 8)
+		{
+			if (out.FragColor.a <= 0.0) discard;
+			out.FragColor.rgb *= out.FragColor.a;
+		}
 	}
 }
 
@@ -300,6 +309,12 @@ shader world3d_fullbright extends world3d_main
 		#endif
 
 		if (fogsettings.x >= 0.0) out.FragColor = mix(out.FragColor, fogcolor, clamp((-v2f.viewpos.z - fogsettings.x) / (fogsettings.y - fogsettings.x), 0.0, 1.0));
+
+		if (renderStyle >= 5 && renderStyle <= 8)
+		{
+			if (out.FragColor.a <= 0.0) discard;
+			out.FragColor.rgb *= out.FragColor.a;
+		}
 	}
 }
 
@@ -327,6 +342,12 @@ shader world3d_main_highlight extends world3d_main
 		#endif
 
 		if (fogsettings.x >= 0.0) out.FragColor = mix(out.FragColor, fogcolor, clamp((-v2f.viewpos.z - fogsettings.x) / (fogsettings.y - fogsettings.x), 0.0, 1.0));
+
+		if (renderStyle >= 5 && renderStyle <= 8)
+		{
+			if (out.FragColor.a <= 0.0) discard;
+			out.FragColor.rgb *= out.FragColor.a;
+		}
 	}
 }
 
@@ -353,6 +374,12 @@ shader world3d_fullbright_highlight extends world3d_fullbright
 		#endif
 
 		if (fogsettings.x >= 0.0) out.FragColor = mix(out.FragColor, fogcolor, clamp((-v2f.viewpos.z - fogsettings.x) / (fogsettings.y - fogsettings.x), 0.0, 1.0));
+
+		if (renderStyle >= 5 && renderStyle <= 8)
+		{
+			if (out.FragColor.a <= 0.0) discard;
+			out.FragColor.rgb *= out.FragColor.a;
+		}
 	}
 }
 
@@ -429,6 +456,12 @@ shader world3d_main_fog extends world3d_main
 		#endif
 
 		if (fogsettings.x >= 0.0) out.FragColor = mix(out.FragColor, fogcolor, clamp((-v2f.viewpos.z - fogsettings.x) / (fogsettings.y - fogsettings.x), 0.0, 1.0));
+
+		if (renderStyle >= 5 && renderStyle <= 8)
+		{
+			if (out.FragColor.a <= 0.0) discard;
+			out.FragColor.rgb *= out.FragColor.a;
+		}
 	}
 }
 
@@ -456,6 +489,12 @@ shader world3d_main_highlight_fog extends world3d_main_fog
 		#endif
 
 		if (fogsettings.x >= 0.0) out.FragColor = mix(out.FragColor, fogcolor, clamp((-v2f.viewpos.z - fogsettings.x) / (fogsettings.y - fogsettings.x), 0.0, 1.0));
+
+		if (renderStyle >= 5 && renderStyle <= 8)
+		{
+			if (out.FragColor.a <= 0.0) discard;
+			out.FragColor.rgb *= out.FragColor.a;
+		}
 	}
 }
 
